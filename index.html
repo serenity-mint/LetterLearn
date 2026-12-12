@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LetterLearn — Hindi &amp; Malayalam Tracing Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700&family=Noto+Sans+Malayalam:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <!-- Top Game HUD -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <button id="btn-home" class="hud-btn hidden" title="Change Language">
+        <span>🏠</span>
+        <span class="btn-label">Languages</span>
+      </button>
+      <button id="btn-categories" class="hud-btn hidden" title="Choose Category">
+        <span>📚</span>
+        <span class="btn-label">Categories</span>
+      </button>
+      <div id="brand-title" class="brand-badge">
+        <span class="brand-icon">✏️</span>
+        <span>LetterLearn</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div id="hud-breadcrumb" class="hud-breadcrumb hidden"></div>
+    </div>
+
+    <div class="hud-right">
+      <button id="btn-sound-toggle" class="hud-btn icon-only" title="Toggle Sound">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <div id="top-star-counter" class="star-pill" title="Total Stars Earned">
+        <span class="star-pill-icon">⭐</span>
+        <span id="total-stars-value" class="star-pill-count">0</span>
+        <span id="star-gain-badge" class="star-gain-badge">+1 ⭐</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- SCREEN 1: LANGUAGE SELECTION -->
+    <section id="screen-language" class="screen active">
+      <div class="hero-header">
+        <div class="hero-pill">✨ Fun Letter Tracing Adventure</div>
+        <h1>Which language would you like to practice?</h1>
+        <p>Trace each letter, test your memory, and build your Star Tower!</p>
+      </div>
+
+      <div id="language-grid" class="language-grid"></div>
+    </section>
+
+    <!-- SCREEN 2: CATEGORY SELECTION -->
+    <section id="screen-category" class="screen">
+      <div class="hero-header">
+        <div id="category-lang-pill" class="hero-pill"></div>
+        <h1>Pick a Letter Category</h1>
+        <p>Start from the first letter and earn a star for every letter you master!</p>
+      </div>
+
+      <div id="category-grid" class="category-grid"></div>
+    </section>
+
+    <!-- SCREEN 3: PRACTICE ARENA -->
+    <section id="screen-practice" class="screen">
+      <div class="practice-layout">
+        <!-- Left / Main Tracing Zone -->
+        <div class="arena-card">
+          <!-- Step Indicator + Letter Info -->
+          <div class="arena-top-bar">
+            <div class="stage-pills">
+              <div id="stage-pill-1" class="stage-pill active">
+                <span class="stage-num">1</span>
+                <span>Trace Guide</span>
+              </div>
+              <div class="stage-arrow">➜</div>
+              <div id="stage-pill-2" class="stage-pill">
+                <span class="stage-num">2</span>
+                <span>Memory Test</span>
+              </div>
+            </div>
+
+            <div class="letter-meta-row">
+              <div id="letter-preview-chip" class="letter-preview-chip">
+                <span id="current-letter-mini" class="mini-char">अ</span>
+              </div>
+              <div class="letter-sound-info">
+                <div class="sound-title-row">
+                  <span class="sound-label">Sound:</span>
+                  <strong id="letter-sound-text" class="sound-value">"a"</strong>
+                  <span id="letter-phonetic-text" class="phonetic-hint"></span>
+                </div>
+                <div id="letter-example-text" class="example-text">🍎 अनार (Pomegranate)</div>
+              </div>
+              <button id="btn-hear-sound" class="hear-btn" title="Hear letter sound">
+                <span>🔊</span>
+                <span>Hear</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Voice fallback notice (only shown if OS lacks native TTS voice) -->
+          <div id="voice-notice" class="voice-notice hidden"></div>
+
+          <!-- Drawing Stage -->
+          <div class="canvas-wrapper">
+            <div id="stage-banner" class="stage-banner stage-1">
+              Trace along the dashed letter!
+            </div>
+
+            <div id="canvas-stage" class="canvas-stage">
+              <canvas id="guide-canvas"></canvas>
+              <canvas id="draw-canvas"></canvas>
+
+              <!-- Floating Feedback Overlay -->
+              <div id="feedback-toast" class="feedback-toast hidden"></div>
+
+              <!-- Stage Transition Overlay -->
+              <div id="stage-overlay" class="stage-overlay hidden">
+                <div class="overlay-card">
+                  <div id="overlay-emoji" class="overlay-emoji">🌟</div>
+                  <h2 id="overlay-title">Great Tracing!</h2>
+                  <p id="overlay-subtitle">Now let's hide the letter and trace from memory!</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Trace Tracking Meter -->
+            <div id="trace-meter" class="trace-meter">
+              <div class="meter-item">
+                <span>Traced:</span>
+                <div class="meter-bar"><div id="meter-coverage-fill" class="meter-fill"></div></div>
+                <strong id="meter-coverage-pct">0%</strong>
+              </div>
+              <div class="meter-item">
+                <span>Accuracy:</span>
+                <strong id="meter-accuracy-pct" class="accuracy-badge">--</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Drawing Controls -->
+          <div class="toolbar">
+            <div class="color-palette" title="Pick Crayon Color">
+              <button class="swatch rainbow active" data-color="rainbow" title="Magic Rainbow"></button>
+              <button class="swatch" data-color="#2563eb" style="background:#2563eb" title="Blue"></button>
+              <button class="swatch" data-color="#7c3aed" style="background:#7c3aed" title="Purple"></button>
+              <button class="swatch" data-color="#059669" style="background:#059669" title="Green"></button>
+              <button class="swatch" data-color="#e11d48" style="background:#e11d48" title="Pink Red"></button>
+            </div>
+
+            <div class="action-buttons">
+              <button id="btn-peek" class="tool-btn peek-btn hidden" title="Show letter for 1 second">
+                👀 Peek
+              </button>
+              <button id="btn-undo" class="tool-btn" title="Undo last stroke">
+                ↩️ Undo
+              </button>
+              <button id="btn-clear" class="tool-btn" title="Clear pad">
+                🧹 Clear
+              </button>
+              <button id="btn-check" class="check-btn">
+                ✓ Check!
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Vertical Star Stack + Letter Journey -->
+        <aside class="side-panel">
+          <!-- Vertical Star Stack -->
+          <div class="star-tower-card">
+            <div class="tower-header">
+              <h3>Star Tower</h3>
+              <span id="tower-progress-text" class="tower-count">0 / 13</span>
+            </div>
+            <div class="tower-trophy" id="tower-trophy">🏆</div>
+            <div id="star-tower-track" class="star-tower-track" aria-label="Vertical stack of earned stars">
+              <!-- Populated dynamically bottom-to-top -->
+            </div>
+            <div class="tower-base">✨ Keep Growing! ✨</div>
+          </div>
+
+          <!-- Letter Journey / Restart from previously completed letter -->
+          <div class="journey-card">
+            <div class="journey-header">
+              <h3>Letter Journey</h3>
+              <button id="btn-restart-cat" class="mini-reset-btn" title="Start from the first letter">
+                ↺ Start Over
+              </button>
+            </div>
+            <p class="journey-tip">Tap any ⭐ letter to restart from there!</p>
+            <div id="letter-journey-grid" class="letter-journey-grid"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Flying Star Animation Layer -->
+  <div id="flying-star-layer" class="flying-star-layer" aria-hidden="true"></div>
+
+  <!-- Category Complete Modal -->
+  <div id="complete-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-trophy">🏆✨</div>
+      <h2 id="complete-title">Category Complete!</h2>
+      <p id="complete-desc">You mastered all letters in this group and filled your Star Tower!</p>
+      <div class="modal-actions">
+        <button id="btn-modal-replay" class="tool-btn">↺ Practice Again</button>
+        <button id="btn-modal-categories" class="check-btn">📚 Next Category</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="tracer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
